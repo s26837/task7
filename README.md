@@ -44,8 +44,8 @@ chmod +x test-api.sh
 api test enpoints:
 ```
 curl -s http://localhost:5000/api/trips | jq '.'
-curl -s http://localhost:5000/api/clients/1/trips | jq '.'
 curl -s -X POST http://localhost:5000/api/clients \
+curl -s http://localhost:5000/api/clients/1/trips | jq '.'
   -H "Content-Type: application/json" \
   -d '{"firstName":"Maria","lastName":"Garcia","email":"maria@example.com","telephone":"999888777","pesel":"99988877766"}' | jq '.'
 curl -s -X PUT http://localhost:5000/api/clients/1/trips/4 | jq '.'

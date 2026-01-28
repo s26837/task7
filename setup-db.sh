@@ -1,19 +1,51 @@
 #!/bin/bash
 
-echo "Nuking and recreating TravelAgencyDB..."
+#section 1, the cleanup 
+DB_NAME="TravelAgencyDB"
+SERVER="localhost,1433"
+USER="sa"
+PASSWORD="VeryStrong!Passw0rd"
 
+echo "Dropping all tables in database"
 
-sqlcmd -S localhost,1433 -U sa -P 'VeryStrong!Passw0rd' -C -Q "
-USE master;
-IF EXISTS (SELECT name FROM sys.databases WHERE name = 'TravelAgencyDB')
-BEGIN
-    ALTER DATABASE TravelAgencyDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE TravelAgencyDB;
-END
-CREATE DATABASE TravelAgencyDB;
+sqlcmd -S $SERVER -U $USER -P "$PASSWORD" -C -d $DB_NAME -Q "
+-- Drop all foreign key constraints first
+DECLARE @sql NVARCHAR(MAX) = N'';
+
+SELECT @sql += 'ALTER TABLE ' + QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(OBJECT_NAME(parent_object_id)) + 
+               ' DROP CONSTRAINT ' + QUOTENAME(name) + ';'
+FROM sys.foreign_keys;
+
+EXEC sp_executesql @sql;
+
+-- Now drop all tables
+DECLARE @sql2 NVARCHAR(MAX) = N'';
+SELECT @sql2 += 'DROP TABLE ' + QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(name) + ';'
+FROM sys.tables;
+EXEC sp_executesql @sql2;
+
+-- Drop all views (if any)
+DECLARE @sql3 NVARCHAR(MAX) = N'';
+SELECT @sql3 += 'DROP VIEW ' + QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(name) + ';'
+FROM sys.views;
+EXEC sp_executesql @sql3;
+
+-- Drop all stored procedures (if any)
+DECLARE @sql4 NVARCHAR(MAX) = N'';
+SELECT @sql4 += 'DROP PROCEDURE ' + QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(name) + ';'
+FROM sys.procedures;
+EXEC sp_executesql @sql4;
 "
 
-echo "Database created!"
+if [ $? -ne 0 ]; then
+    echo "Failed to clean database!"
+    exit 1
+fi
+
+echo "All tables dropped "
+
+
+#section 2
 echo "Creating tables..."
 
 
