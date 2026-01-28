@@ -36,11 +36,6 @@ chmod +x setup-db.sh
 dotnet run
 ```
 
-```
-chmod +x test-api.sh  
-./test-api.sh
-```
-
 api test enpoints:
 ```
 curl -s http://localhost:5000/api/trips | jq '.'
